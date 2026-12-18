@@ -208,6 +208,57 @@ python3 orb_strategy.py
 
 ---
 
+## Key Levels Publisher (toptickgorilla.com)
+
+`key_levels_publisher.py` feeds the **Key Levels** panel on the [toptickgorilla.com](https://toptickgorilla.com/#dashboard) dashboard straight from Rithmic, so the levels never need typing in by hand.
+
+For the front-month **ES, NQ, GC and CL** contracts it computes:
+
+| Level | Definition (all times ET) |
+|---|---|
+| Prev Day High / Low / Close | Last completed trading day (6 PM to 5 PM Globex session) |
+| Prev Day POC | Price with the most volume in that session, from 5-minute bars |
+| Overnight High / Low | Current session from 6 PM to 9:30 AM. Shown as "forming" until 9:30 |
+| Prev Week High / Low | Last completed Monday-Friday trading week |
+| Week Open | First price of the current week (Sunday 6 PM) |
+
+Every 15 minutes it uploads `levels.json` to the website repo's `data` branch, but only when a level changed. The dashboard re-reads the file every 5 minutes.
+
+### Setup
+
+1. Create a **fine-grained GitHub token**: GitHub → Settings → Developer settings → Fine-grained tokens. Limit it to the `toptickgorilla.com` repository, with only **Contents: Read and write**.
+2. Add your credentials to `.env` in the bot folder (already git-ignored):
+
+```bash
+RITHMIC_USER=your_username
+RITHMIC_PASSWORD=your_password
+RITHMIC_SYSTEM=your_system_name
+RITHMIC_URL=your_rithmic_server_url
+LEVELS_GITHUB_TOKEN=github_pat_...
+```
+
+### Run it
+
+Standalone, with its own Rithmic session (market data only):
+
+```bash
+python3 key_levels_publisher.py          # keeps publishing every 15 minutes
+python3 key_levels_publisher.py --once   # publish once, e.g. from cron
+```
+
+If your Rithmic login allows only one session at a time, run it inside the ORB bot instead, reusing its connection:
+
+```python
+from key_levels_publisher import publish_loop
+
+await client.connect()
+asyncio.create_task(publish_loop(client))
+```
+
+If an instrument fails to load, its last published values stay on the dashboard.
+
+---
+
 ## Telegram Notifications
 
 The bot sends real time alerts to your phone for every major event:
@@ -287,6 +338,7 @@ Status        : ✅ Active
 - [ ] Live Rithmic connection (pending API approval)
 - [ ] Backtesting module
 - [ ] Multi-instrument support (MNQ, MGC)
+- [x] Key levels publisher for the toptickgorilla.com dashboard
 - [ ] Web dashboard for live monitoring
 - [ ] Tradovate API version
 
