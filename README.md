@@ -224,7 +224,15 @@ For the front-month **ES, NQ, GC and CL** contracts it computes:
 
 Every 15 minutes it uploads `levels.json` to the website repo's `data` branch, but only when a level changed. The dashboard re-reads the file every 5 minutes.
 
-### Setup
+### Recommended: runs on GitHub, no computer needed
+
+The `toptickgorilla.com` repo has a **Key Levels** GitHub Action that runs this script every 15 minutes while futures trade (Sunday 6 PM to Friday ET). To turn it on, add four repository secrets to **toptickgorilla.com** under Settings → Secrets and variables → Actions:
+
+`RITHMIC_USER`, `RITHMIC_PASSWORD`, `RITHMIC_SYSTEM`, `RITHMIC_URL`
+
+No GitHub token is needed, because the Action uses the website repo's built-in one. Until the secrets exist, each run skips quietly. Each run logs in to Rithmic from GitHub's servers, so check that your prop firm allows API logins from a server.
+
+### Or run it on your own computer
 
 1. Create a **fine-grained GitHub token**: GitHub → Settings → Developer settings → Fine-grained tokens. Limit it to the `toptickgorilla.com` repository, with only **Contents: Read and write**.
 2. Add your credentials to `.env` in the bot folder (already git-ignored):
